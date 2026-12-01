@@ -13,21 +13,59 @@
 				<h1 class="page-title" th:text="${title}">Trợ giúp</h1>
 				<p class="text-muted">Chúng tôi luôn sẵn sàng hỗ trợ bạn</p>
 			</div>
-			<div class="row g-4">
+
+			<div th:if="${successMessage}" class="alert alert-success border-0 shadow-sm mb-4" role="alert">
+				<i data-lucide="check-circle-2" class="me-1"></i>
+				<span th:text="${successMessage}">Đã gửi thành công</span>
+			</div>
+
+			<div th:if="${topic != null and !#strings.isEmpty(topic)}" class="alert alert-info border-0 shadow-sm mb-4">
+				<i data-lucide="info" class="me-1"></i>
+				Đang lọc chủ đề hỗ trợ: <strong th:text="${topic}">booking</strong>
+			</div>
+
+			<div class="row g-4 mb-4">
 				<div class="col-md-6">
 					<div class="card-soft h-100">
 						<div class="icon-circle"><i data-lucide="phone"></i></div>
 						<h5>Hotline</h5>
-						<p class="mb-0">1900 0000 — Hỗ trợ 24/7</p>
+						<p class="mb-0">(84+) 335 760 073 — Hỗ trợ 24/7</p>
 					</div>
 				</div>
 				<div class="col-md-6">
 					<div class="card-soft h-100">
 						<div class="icon-circle"><i data-lucide="mail"></i></div>
 						<h5>Email</h5>
-						<p class="mb-0">support@vietnambus.vn</p>
+						<p class="mb-0">nguyenvanduy207nd@gmail.com</p>
 					</div>
 				</div>
+			</div>
+
+			<div class="card-soft">
+				<h5 class="mb-3">Gửi yêu cầu hỗ trợ nhanh</h5>
+				<form th:action="@{/home/help/feedback}" th:object="${feedbackForm}" method="post" class="row g-3">
+					<div class="col-md-6">
+						<label class="form-label">Họ và tên</label>
+						<input type="text" th:field="*{fullName}" class="form-control" placeholder="Nguyễn Văn A" required>
+					</div>
+					<div class="col-md-6">
+						<label class="form-label">Chủ đề</label>
+						<select th:field="*{topic}" class="form-select">
+							<option value="booking">Đặt vé & chọn ghế</option>
+							<option value="payment">Thanh toán & hoàn vé</option>
+							<option value="account">Tài khoản</option>
+						</select>
+					</div>
+					<div class="col-12">
+						<label class="form-label">Nội dung cần hỗ trợ</label>
+						<textarea th:field="*{content}" rows="3" class="form-control" placeholder="Nhập câu hỏi của bạn..." required></textarea>
+					</div>
+					<div class="col-12 d-flex justify-content-end">
+						<button type="submit" class="btn btn-primary">
+							<i data-lucide="send" class="me-1"></i> Gửi yêu cầu
+						</button>
+					</div>
+				</form>
 			</div>
 		</section>
 	</div>
