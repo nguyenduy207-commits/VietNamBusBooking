@@ -473,3 +473,173 @@ body {
         scroll-behavior: auto !important;
     }
 }
+
+/* ===================== PHASE 3: CART BADGE, TRIP CARDS & SEAT MAP ===================== */
+.cart-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.trip-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    transition: all var(--transition);
+}
+
+.trip-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+    border-color: rgba(79, 70, 229, 0.25);
+}
+
+.price-highlight {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+.chip-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.promo-card {
+    background: linear-gradient(135deg, rgba(79, 70, 229, 0.08), rgba(6, 182, 212, 0.08));
+    border: 1px dashed rgba(79, 70, 229, 0.35);
+    border-radius: var(--radius-xl);
+    padding: 1.4rem;
+}
+
+.promo-code {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    border: 1px solid rgba(79, 70, 229, 0.3);
+    color: var(--primary);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+
+/* Seat map */
+.seat-deck {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+}
+
+.seat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+    gap: 0.65rem;
+}
+
+.seat-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0.55rem 0.4rem;
+    border-radius: var(--radius-md);
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text-primary);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all var(--transition);
+    user-select: none;
+}
+
+.seat-btn small {
+    font-size: 0.68rem;
+    font-weight: 500;
+    opacity: 0.75;
+}
+
+.seat-btn.seat-available:hover {
+    border-color: var(--primary);
+    background: rgba(79, 70, 229, 0.08);
+    transform: translateY(-2px);
+}
+
+.seat-btn.seat-selected {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 6px 14px rgba(79, 70, 229, 0.28);
+}
+
+.seat-btn.seat-booked {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #991b1b;
+    cursor: not-allowed;
+    opacity: 0.85;
+}
+
+.seat-btn.seat-locked {
+    background: #fef3c7;
+    border-color: #fcd34d;
+    color: #92400e;
+    cursor: not-allowed;
+}
+
+.seat-btn.seat-mine {
+    background: #cffafe;
+    border-color: #06b6d4;
+    color: #155e75;
+}
+
+.seat-btn.seat-disabled {
+    background: #e5e7eb;
+    border-color: #d1d5db;
+    color: #6b7280;
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+.seat-legend-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    display: inline-block;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.pagination .page-link {
+    border-radius: var(--radius-md);
+    margin: 0 2px;
+    border-color: var(--border);
+    color: var(--text-primary);
+}
+
+.pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border-color: var(--primary);
+    color: #fff;
+}

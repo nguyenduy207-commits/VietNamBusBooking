@@ -1,18 +1,24 @@
 package poly.edu.duy;
 
+import java.util.TimeZone;
+
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration;
-import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
-@SpringBootApplication(exclude = {
-	    DataSourceAutoConfiguration.class,
-	    HibernateJpaAutoConfiguration.class
-	})
+import jakarta.annotation.PostConstruct;
+
+@SpringBootApplication
+@EnableScheduling
 public class VietnamBusBookingApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(VietnamBusBookingApplication.class, args);
+	@PostConstruct
+	public void initTimeZone() {
+		TimeZone.setDefault(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
 	}
 
+	public static void main(String[] args) {
+		TimeZone.setDefault(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+		SpringApplication.run(VietnamBusBookingApplication.class, args);
+	}
 }

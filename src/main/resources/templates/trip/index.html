@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/main}"
+      lang="vi">
+<head>
+    <title>Tìm chuyến xe</title>
+</head>
+<body>
+
+<div layout:fragment="content">
+    <section class="container py-5">
+        <div class="page-header mb-4">
+            <h1 class="page-title">Tìm kiếm chuyến xe</h1>
+            <p class="text-muted">Lọc linh hoạt theo tuyến, giờ chạy, loại xe và mức giá</p>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger border-0 shadow-sm mb-4">
+            <span th:text="${errorMessage}"></span>
+        </div>
+
+        <div class="row g-4">
+            <!-- Cột bộ lọc bên trái -->
+            <div class="col-lg-3">
+                <form class="card-soft" th:action="@{/trip/index}" th:object="${criteria}" method="get">
+                    <h6 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                        <i data-lucide="sliders-horizontal" style="width:18px;height:18px;"></i> Bộ lọc tìm kiếm
+                    </h6>
+
+                    <div class="mb-3">
+                        <label class="form-label">Điểm đi</label>
+                        <select th:field="*{dep}" class="form-select">
+                            <option value="">Tất cả điểm đi</option>
+                            <option th:each="p : ${departureProvinces}" th:value="${p}" th:text="${p}"></option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Điểm đến</label>
+                        <select th:field="*{arr}" class="form-select">
+                            <option value="">Tất cả điểm đến</option>
+                            <option th:each="p : ${arrivalProvinces}" th:value="${p}" th:text="${p}"></option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Ngày khởi hành</label>
+                        <input type="date" th:field="*{date}" class="form-control"
+                               th:min="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Số lượng hành khách</label>
+                        <input type="number" th:field="*{passengers}" min="1" max="10" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Nhà xe / Phụ trách</label>
+                        <select th:field="*{operatorId}" class="form-select">
+                            <option value="">Tất cả nhà xe</option>
+                            <option th:each="op : ${operators}" th:value="${op.id}" th:text="${op.fullName}"></option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Loại xe</label>
+                        <select th:field="*{busType}" class="form-select">
+                            <option value="">Tất cả loại xe</option>
+                            <option value="LIMOUSINE">Limousine</option>
+                            <option value="SLEEPER">Giường nằm</option>
+                            <option value="SEATER">Ghế ngồi</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Khung giờ khởi hành</label>
+                        <select th:field="*{timeSlot}" class="form-select">
+                            <option value="">Mọi khung giờ</option>
+                            <option value="NIGHT">Đêm (00:00 - 04:59)</option>
+                            <option value="MORNING">Sáng (05:00 - 11:59)</option>
+                            <option value="AFTERNOON">Chiều (12:00 - 17:59)</option>
+                            <option value="EVENING">Tối (18:00 - 23:59)</option>
+                        </select>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Giá từ</label>
+                            <input type="number" th:field="*{minPrice}" step="10000" min="0" class="form-control" placeholder="100000">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Đến</label>
+                            <input type="number" th:field="*{maxPrice}" step="10000" min="0" class="form-control" placeholder="600000">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Sắp xếp theo</label>
+                        <select th:field="*{sort}" class="form-select">
+                            <option value="time_asc">Giờ đi sớm nhất</option>
+                            <option value="time_desc">Giờ đi muộn nhất</option>
+                            <option value="price_asc">Giá tăng dần</option>
+                            <option value="price_desc">Giá giảm dần</option>
+                        </select>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">Áp dụng lọc</button>
+                        <a th:href="@{/trip/index}" class="btn btn-ghost">Xóa bộ lọc</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Danh sách chuyến xe bên phải -->
+            <div class="col-lg-9">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <div class="text-muted small">
+                        Tìm thấy <strong th:text="${tripPage.totalElements}">0</strong> chuyến phù hợp
+                        <span th:if="${tripPage.totalPages > 0}">
+                            — Trang <strong th:text="${tripPage.number + 1}">1</strong>/<strong th:text="${tripPage.totalPages}">1</strong>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Empty state -->
+                <div th:if="${tripPage.empty}" class="card-soft text-center py-5">
+                    <div class="icon-circle mx-auto"><i data-lucide="bus"></i></div>
+                    <h5>Không tìm thấy chuyến xe phù hợp</h5>
+                    <p class="text-muted">Hãy thử bỏ bớt điều kiện lọc hoặc chọn ngày khởi hành khác.</p>
+                    <a th:href="@{/trip/index}" class="btn btn-primary">Xem tất cả chuyến đang mở</a>
+                </div>
+
+                <!-- Kết quả chuyến xe (6 bản ghi/trang) -->
+                <div class="d-flex flex-column gap-3" th:unless="${tripPage.empty}">
+                    <div class="trip-card" th:each="trip : ${tripPage.content}">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-md-8">
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                    <span class="badge-pill" th:text="${trip.bus.busType}">LIMOUSINE</span>
+                                    <span class="chip-badge" th:text="${trip.operator.fullName}">Nhà xe</span>
+                                    <span class="small text-muted" th:text="${trip.bus.busName}"></span>
+                                </div>
+                                <h5 class="fw-bold mb-2" th:text="${trip.route.name}">TP.HCM - Đà Lạt</h5>
+
+                                <div class="d-flex flex-wrap align-items-center gap-4 my-2">
+                                    <div>
+                                        <div class="fs-5 fw-bold" th:text="${#temporals.format(trip.departureTime, 'HH:mm')}">22:00</div>
+                                        <div class="small text-muted" th:text="${#temporals.format(trip.departureTime, 'dd/MM/yyyy')}"></div>
+                                        <div class="small text-secondary" th:text="${trip.route.departureStation}"></div>
+                                    </div>
+                                    <div class="text-center text-muted">
+                                        <div class="small">
+                                            ~<span th:text="${trip.route.estimatedDuration / 60}">7</span>g
+                                            <span th:if="${trip.route.estimatedDuration % 60 > 0}"
+                                                  th:text="${(trip.route.estimatedDuration % 60) + 'p'}"></span>
+                                        </div>
+                                        <i data-lucide="move-right"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fs-5 fw-bold" th:text="${#temporals.format(trip.arrivalTime, 'HH:mm')}">05:00</div>
+                                        <div class="small text-muted" th:text="${#temporals.format(trip.arrivalTime, 'dd/MM/yyyy')}"></div>
+                                        <div class="small text-secondary" th:text="${trip.route.arrivalStation}"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4 text-md-end border-start-md">
+                                <div class="price-highlight mb-1"
+                                     th:text="${#numbers.formatDecimal(trip.price, 0, 'COMMA', 0, 'POINT') + ' đ'}">420.000 đ</div>
+                                <div class="small text-success fw-semibold mb-3"
+                                     th:text="${'Còn ' + trip.availableSeats + ' ghế trống'}"></div>
+                                <a th:href="@{/trip/detail/{id}(id=${trip.id})}" class="btn btn-primary w-100">
+                                    Xem chi tiết &amp; Chọn ghế
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pagination giữ nguyên bộ lọc & sắp xếp -->
+                <nav class="mt-4 d-flex justify-content-center" th:if="${tripPage.totalPages > 1}" aria-label="Phân trang chuyến xe">
+                    <ul class="pagination">
+                        <li class="page-item" th:classappend="${tripPage.first} ? 'disabled'">
+                            <a class="page-link"
+                               th:href="@{/trip/index(page=0, dep=${criteria.dep}, arr=${criteria.arr}, date=${criteria.date}, passengers=${criteria.passengers}, minPrice=${criteria.minPrice}, maxPrice=${criteria.maxPrice}, operatorId=${criteria.operatorId}, busType=${criteria.busType}, timeSlot=${criteria.timeSlot}, sort=${criteria.sort})}">
+                                Đầu
+                            </a>
+                        </li>
+                        <li class="page-item" th:classappend="${!tripPage.hasPrevious()} ? 'disabled'">
+                            <a class="page-link"
+                               th:href="@{/trip/index(page=${tripPage.number - 1}, dep=${criteria.dep}, arr=${criteria.arr}, date=${criteria.date}, passengers=${criteria.passengers}, minPrice=${criteria.minPrice}, maxPrice=${criteria.maxPrice}, operatorId=${criteria.operatorId}, busType=${criteria.busType}, timeSlot=${criteria.timeSlot}, sort=${criteria.sort})}">
+                                Trước
+                            </a>
+                        </li>
+                        <li class="page-item"
+                            th:each="i : ${#numbers.sequence(0, tripPage.totalPages - 1)}"
+                            th:classappend="${i == tripPage.number} ? 'active'">
+                            <a class="page-link"
+                               th:text="${i + 1}"
+                               th:href="@{/trip/index(page=${i}, dep=${criteria.dep}, arr=${criteria.arr}, date=${criteria.date}, passengers=${criteria.passengers}, minPrice=${criteria.minPrice}, maxPrice=${criteria.maxPrice}, operatorId=${criteria.operatorId}, busType=${criteria.busType}, timeSlot=${criteria.timeSlot}, sort=${criteria.sort})}">1</a>
+                        </li>
+                        <li class="page-item" th:classappend="${!tripPage.hasNext()} ? 'disabled'">
+                            <a class="page-link"
+                               th:href="@{/trip/index(page=${tripPage.number + 1}, dep=${criteria.dep}, arr=${criteria.arr}, date=${criteria.date}, passengers=${criteria.passengers}, minPrice=${criteria.minPrice}, maxPrice=${criteria.maxPrice}, operatorId=${criteria.operatorId}, busType=${criteria.busType}, timeSlot=${criteria.timeSlot}, sort=${criteria.sort})}">
+                                Sau
+                            </a>
+                        </li>
+                        <li class="page-item" th:classappend="${tripPage.last} ? 'disabled'">
+                            <a class="page-link"
+                               th:href="@{/trip/index(page=${tripPage.totalPages - 1}, dep=${criteria.dep}, arr=${criteria.arr}, date=${criteria.date}, passengers=${criteria.passengers}, minPrice=${criteria.minPrice}, maxPrice=${criteria.maxPrice}, operatorId=${criteria.operatorId}, busType=${criteria.busType}, timeSlot=${criteria.timeSlot}, sort=${criteria.sort})}">
+                                Cuối
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </section>
+</div>
+
+</body>
+</html>

@@ -24,6 +24,14 @@
         <!-- Right actions -->
         <div class="nav-actions">
 
+            <!-- Giỏ vé -->
+            <a th:href="@{/cart/index}" class="btn btn-icon position-relative" aria-label="Giỏ vé">
+                <i data-lucide="shopping-bag"></i>
+                <span th:if="${cartCount != null and cartCount > 0}"
+                      th:text="${cartCount}"
+                      class="cart-badge">0</span>
+            </a>
+
             <!-- Đã đăng nhập -->
             <div th:if="${session.user != null}" class="dropdown">
                 <button class="btn btn-ghost dropdown-toggle" data-bs-toggle="dropdown" type="button">
@@ -63,7 +71,7 @@
             <!-- Chưa đăng nhập -->
             <div th:unless="${session.user != null}" class="d-none d-md-flex gap-2">
                 <a th:href="@{/auth/login}" class="btn btn-ghost">Đăng nhập</a>
-                <a th:href="@{/auth/register}" class="btn btn-primary">Đăng ký</a>
+                <a th:href="@{/auth/sign-up}" class="btn btn-primary">Đăng ký</a>
             </div>
 
             <!-- Mobile toggle -->
@@ -78,12 +86,13 @@
         <a th:href="@{/home/index}" class="mobile-link">Trang chủ</a>
         <a th:href="@{/route/index}" class="mobile-link">Tuyến xe</a>
         <a th:href="@{/trip/index}" class="mobile-link">Tìm chuyến</a>
+        <a th:href="@{/cart/index}" class="mobile-link">Giỏ vé (<span th:text="${cartCount ?: 0}">0</span>)</a>
         <a th:href="@{/home/about}" class="mobile-link">Giới thiệu</a>
         <a th:href="@{/home/help}" class="mobile-link">Trợ giúp</a>
         <hr>
         <div th:unless="${session.user != null}" class="d-grid gap-2 mt-3">
             <a th:href="@{/auth/login}" class="btn btn-ghost">Đăng nhập</a>
-            <a th:href="@{/auth/register}" class="btn btn-primary">Đăng ký</a>
+            <a th:href="@{/auth/sign-up}" class="btn btn-primary">Đăng ký</a>
         </div>
     </div>
 </header>

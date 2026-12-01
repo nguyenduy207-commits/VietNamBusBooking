@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/main}"
+      lang="vi">
+<head>
+    <title th:text="${trip.route.name + ' - Chi tiết chuyến'}">Chi tiết chuyến xe</title>
+</head>
+<body>
+
+<div layout:fragment="content">
+    <section class="container py-5">
+        <div class="mb-3">
+            <a th:href="@{/trip/index}" class="btn btn-ghost btn-sm">
+                <i data-lucide="arrow-left"></i> Quay lại tìm chuyến
+            </a>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger border-0 shadow-sm mb-4">
+            <i data-lucide="alert-circle" class="me-1"></i>
+            <span th:text="${errorMessage}"></span>
+        </div>
+
+        <div class="row g-4">
+            <!-- Thông tin chuyến xe + Sơ đồ ghế -->
+            <div class="col-lg-8">
+                <!-- Thông tin chung -->
+                <div class="card-soft mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+                        <div>
+                            <span class="badge-pill mb-2" th:text="${trip.bus.busType}">LIMOUSINE</span>
+                            <h2 class="fw-bold mb-1" th:text="${trip.route.name}">TP.HCM - Đà Lạt</h2>
+                            <p class="text-muted mb-0">
+                                Xe: <strong th:text="${trip.bus.busName}"></strong>
+                                (<span th:text="${trip.bus.licensePlate}"></span>)
+                                • Phụ trách: <strong th:text="${trip.operator.fullName}"></strong>
+                            </p>
+                        </div>
+                        <div class="text-md-end">
+                            <div class="price-highlight"
+                                 th:text="${#numbers.formatDecimal(trip.price, 0, 'COMMA', 0, 'POINT') + ' đ'}">420.000 đ</div>
+                            <span class="small text-muted">/ 1 vé</span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 p-3 rounded-4 mb-3" style="background: var(--surface-2);">
+                        <div class="col-md-5">
+                            <small class="text-muted d-block">Điểm đón &amp; Giờ khởi hành</small>
+                            <div class="fs-5 fw-bold" th:text="${#temporals.format(trip.departureTime, 'HH:mm - dd/MM/yyyy')}"></div>
+                            <div class="small text-primary fw-semibold" th:text="${trip.route.departureStation}"></div>
+                        </div>
+                        <div class="col-md-2 d-flex flex-column align-items-center justify-content-center text-muted">
+                            <small th:text="${(trip.route.estimatedDuration / 60) + 'g ' + (trip.route.estimatedDuration % 60) + 'p'}"></small>
+                            <i data-lucide="arrow-right"></i>
+                        </div>
+                        <div class="col-md-5 text-md-end">
+                            <small class="text-muted d-block">Điểm trả &amp; Dự kiến đến</small>
+                            <div class="fs-5 fw-bold" th:text="${#temporals.format(trip.arrivalTime, 'HH:mm - dd/MM/yyyy')}"></div>
+                            <div class="small text-primary fw-semibold" th:text="${trip.route.arrivalStation}"></div>
+                        </div>
+                    </div>
+
+                    <!-- Tiện ích -->
+                    <div th:if="${trip.bus.amenities != null and !#strings.isEmpty(trip.bus.amenities)}" class="mb-3">
+                        <h6 class="fw-bold mb-2">Tiện ích trên xe</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="chip-badge"
+                                  th:each="item : ${#strings.arraySplit(trip.bus.amenities, ',')}"
+                                  th:text="${#strings.trim(item)}">WiFi</span>
+                        </div>
+                    </div>
+
+                    <!-- Chính sách hủy vé -->
+                    <div class="p-3 rounded-4 border" style="background: #fffbeb; border-color: #fde68a !important;">
+                        <h6 class="fw-bold mb-1 text-warning-emphasis">
+                            <i data-lucide="shield-alert" style="width:16px;height:16px;"></i> Chính sách hủy vé
+                        </h6>
+                        <p class="small text-muted mb-0">
+                            Khách hàng được phép hủy vé trực tuyến trước giờ khởi hành tối thiểu <strong>4 giờ</strong>.
+                            Ghế sau khi hủy sẽ tự động mở bán lại cho hành khách khác.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Sơ đồ ghế -->
+                <div class="card-soft">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <h5 class="fw-bold mb-0">Chọn ghế của bạn</h5>
+                        <span class="small text-muted" th:text="${'Còn ' + trip.availableSeats + ' / ' + trip.bus.seatCapacity + ' chỗ'}"></span>
+                    </div>
+
+                    <!-- Chú thích trạng thái ghế -->
+                    <div class="d-flex flex-wrap gap-3 mb-4 small">
+                        <span class="d-inline-flex align-items-center gap-1">
+                            <span class="seat-legend-dot" style="background:#ffffff;"></span> Còn trống
+                        </span>
+                        <span class="d-inline-flex align-items-center gap-1">
+                            <span class="seat-legend-dot" style="background:#4f46e5;"></span> Đang chọn
+                        </span>
+                        <span class="d-inline-flex align-items-center gap-1">
+                            <span class="seat-legend-dot" style="background:#cffafe;border-color:#06b6d4;"></span> Trong giỏ của bạn
+                        </span>
+                        <span class="d-inline-flex align-items-center gap-1">
+                            <span class="seat-legend-dot" style="background:#fef3c7;border-color:#fcd34d;"></span> Đang được giữ
+                        </span>
+                        <span class="d-inline-flex align-items-center gap-1">
+                            <span class="seat-legend-dot" style="background:#fee2e2;border-color:#fca5a5;"></span> Đã đặt
+                        </span>
+                    </div>
+
+                    <div class="seat-deck">
+                        <div class="seat-grid" id="seatGrid">
+                            <button type="button"
+                                    th:each="seat : ${seatMap}"
+                                    class="seat-btn"
+                                    th:data-seat-id="${seat.seatId}"
+                                    th:data-seat-number="${seat.seatNumber}"
+                                    th:data-status="${seat.status}"
+                                    th:disabled="${seat.status == 'BOOKED' or seat.status == 'LOCKED' or seat.status == 'DISABLED'}"
+                                    th:classappend="${seat.status == 'AVAILABLE'} ? 'seat-available' :
+                                                    (${seat.status == 'LOCKED_BY_ME'} ? 'seat-mine' :
+                                                    (${seat.status == 'LOCKED'} ? 'seat-locked' :
+                                                    (${seat.status == 'BOOKED'} ? 'seat-booked' : 'seat-disabled')))">
+                                <span th:text="${seat.seatNumber}">A01</span>
+                                <small th:text="${seat.status == 'BOOKED' ? 'Đã đặt' : (seat.status == 'LOCKED' ? 'Đang giữ' : (seat.status == 'LOCKED_BY_ME' ? 'Trong giỏ' : seat.seatType))}"></small>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Khung tóm tắt ghế đã chọn -->
+            <div class="col-lg-4">
+                <div class="card-soft position-sticky" style="top: 90px;">
+                    <h5 class="fw-bold mb-3">Thông tin vé đang chọn</h5>
+                    <form id="addToCartForm" th:action="@{/cart/add/{id}(id=${trip.id})}" method="post">
+                        <div id="hiddenSeatInputs"></div>
+
+                        <div class="mb-3">
+                            <div class="small text-muted mb-1">Ghế đã chọn</div>
+                            <div id="selectedSeatLabels" class="fw-bold text-primary">Chưa chọn ghế nào</div>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-2 small">
+                            <span class="text-muted">Số lượng ghế</span>
+                            <strong id="selectedSeatCount">0</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3 pb-3 border-bottom">
+                            <span class="text-muted">Tạm tính</span>
+                            <strong class="fs-5 text-primary" id="selectedTotalPrice">0 đ</strong>
+                        </div>
+
+                        <button type="button"
+                                id="confirmCartBtn"
+                                class="btn btn-primary w-100"
+                                data-bs-toggle="modal"
+                                data-bs-target="#confirmSeatModal"
+                                disabled>
+                            <i data-lucide="shopping-bag"></i> Thêm vào giỏ vé
+                        </button>
+                    </form>
+                    <p class="small text-muted mt-3 mb-0">
+                        Ghế sau khi thêm vào giỏ sẽ được giữ tạm thời trong <strong>10 phút</strong>.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Các chuyến tương tự -->
+        <div class="mt-5" th:if="${!#lists.isEmpty(similarTrips)}">
+            <h4 class="fw-bold mb-3">Các chuyến xe cùng tuyến khác</h4>
+            <div class="row g-3">
+                <div class="col-md-4" th:each="sim : ${similarTrips}">
+                    <div class="card-soft h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="small text-muted mb-1" th:text="${sim.bus.busType}"></div>
+                            <h6 class="fw-bold" th:text="${#temporals.format(sim.departureTime, 'HH:mm - dd/MM/yyyy')}"></h6>
+                            <p class="small text-muted mb-2" th:text="${sim.bus.busName}"></p>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                            <strong class="text-primary"
+                                    th:text="${#numbers.formatDecimal(sim.price, 0, 'COMMA', 0, 'POINT') + ' đ'}"></strong>
+                            <a th:href="@{/trip/detail/{id}(id=${sim.id})}" class="btn btn-ghost btn-sm">Xem chuyến</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal xác nhận trước khi thêm vào giỏ -->
+    <div class="modal fade" id="confirmSeatModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 rounded-4 shadow-lg">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold">Xác nhận thêm vé vào giỏ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2">Tuyến: <strong th:text="${trip.route.name}"></strong></p>
+                    <p class="mb-2">Ghế đã chọn: <strong id="modalSeatSummary" class="text-primary"></strong></p>
+                    <p class="mb-0">Tổng tạm tính: <strong id="modalPriceSummary" class="text-primary"></strong></p>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-ghost" data-bs-dismiss="modal">Chọn lại</button>
+                    <button type="button" class="btn btn-primary" id="submitCartFormBtn">Xác nhận giữ ghế</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block layout:fragment="scripts-extra">
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', () => {
+            const unitPrice = /*[[${trip.price}]]*/ 0;
+            const seatButtons = document.querySelectorAll('#seatGrid .seat-btn');
+            const selectedMap = new Map();
+
+            const labelsEl = document.getElementById('selectedSeatLabels');
+            const countEl = document.getElementById('selectedSeatCount');
+            const totalEl = document.getElementById('selectedTotalPrice');
+            const hiddenInputsEl = document.getElementById('hiddenSeatInputs');
+            const confirmBtn = document.getElementById('confirmCartBtn');
+            const modalSeatEl = document.getElementById('modalSeatSummary');
+            const modalPriceEl = document.getElementById('modalPriceSummary');
+            const submitCartBtn = document.getElementById('submitCartFormBtn');
+            const formEl = document.getElementById('addToCartForm');
+
+            const formatVnd = (num) => new Intl.NumberFormat('vi-VN').format(num) + ' đ';
+
+            const refreshSummary = () => {
+                const entries = Array.from(selectedMap.entries());
+                if (entries.length === 0) {
+                    labelsEl.textContent = 'Chưa chọn ghế nào';
+                    countEl.textContent = '0';
+                    totalEl.textContent = '0 đ';
+                    confirmBtn.disabled = true;
+                    hiddenInputsEl.innerHTML = '';
+                    return;
+                }
+                const names = entries.map(e => e[1]).join(', ');
+                const total = entries.length * Number(unitPrice);
+                labelsEl.textContent = names;
+                countEl.textContent = String(entries.length);
+                totalEl.textContent = formatVnd(total);
+                modalSeatEl.textContent = names;
+                modalPriceEl.textContent = formatVnd(total);
+                confirmBtn.disabled = false;
+
+                hiddenInputsEl.innerHTML = '';
+                entries.forEach(([id]) => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'seatIds';
+                    input.value = id;
+                    hiddenInputsEl.appendChild(input);
+                });
+            };
+
+            seatButtons.forEach(btn => {
+                const status = btn.dataset.status;
+                if (status !== 'AVAILABLE' && status !== 'LOCKED_BY_ME') {
+                    return;
+                }
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.seatId;
+                    const seatNo = btn.dataset.seatNumber;
+                    if (selectedMap.has(id)) {
+                        selectedMap.delete(id);
+                        btn.classList.remove('seat-selected');
+                    } else {
+                        selectedMap.set(id, seatNo);
+                        btn.classList.add('seat-selected');
+                    }
+                    refreshSummary();
+                });
+            });
+
+            if (submitCartBtn && formEl) {
+                submitCartBtn.addEventListener('click', () => formEl.submit());
+            }
+        });
+    </script>
+</th:block>
+
+</body>
+</html>

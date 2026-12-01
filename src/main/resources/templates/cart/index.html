@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/main}"
+      lang="vi">
+<head>
+    <title>Giỏ vé của bạn</title>
+</head>
+<body>
+
+<div layout:fragment="content">
+    <section class="container py-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+            <div>
+                <h1 class="page-title mb-1">Giỏ vé</h1>
+                <p class="text-muted mb-0">Kiểm tra lại ghế đã chọn và điền thông tin hành khách trước khi thanh toán</p>
+            </div>
+            <a th:href="@{/trip/index}" class="btn btn-ghost">
+                <i data-lucide="plus"></i> Chọn thêm chuyến
+            </a>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success border-0 shadow-sm mb-4">
+            <i data-lucide="check-circle-2" class="me-1"></i>
+            <span th:text="${successMessage}"></span>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger border-0 shadow-sm mb-4">
+            <i data-lucide="alert-circle" class="me-1"></i>
+            <span th:text="${errorMessage}"></span>
+        </div>
+
+        <!-- Giỏ vé trống -->
+        <div th:if="${#lists.isEmpty(cartItems)}" class="card-soft text-center py-5">
+            <div class="icon-circle mx-auto"><i data-lucide="shopping-bag"></i></div>
+            <h5>Giỏ vé của bạn đang trống</h5>
+            <p class="text-muted">Hãy tìm một chuyến xe phù hợp và chọn vị trí ghế yêu thích.</p>
+            <a th:href="@{/trip/index}" class="btn btn-primary">Tìm chuyến xe ngay</a>
+        </div>
+
+        <!-- Danh sách vé trong giỏ -->
+        <div class="row g-4" th:unless="${#lists.isEmpty(cartItems)}">
+            <div class="col-lg-8">
+                <div class="d-flex flex-column gap-3">
+                    <div class="card-soft" th:each="item : ${cartItems}">
+                        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                            <div>
+                                <span class="badge-pill mb-2" th:text="${'Ghế ' + item.seatNumber + ' • ' + item.seatType}">Ghế A01</span>
+                                <h5 class="fw-bold mb-1" th:text="${item.routeName}">TP.HCM - Đà Lạt</h5>
+                                <div class="small text-muted">
+                                    Khởi hành: <strong th:text="${#temporals.format(item.departureTime, 'HH:mm dd/MM/yyyy')}"></strong>
+                                    • Xe: <span th:text="${item.busName}"></span>
+                                </div>
+                                <div class="small text-warning-emphasis mt-1" th:if="${item.holdExpiresAt != null}">
+                                    Giữ ghế đến:
+                                    <strong class="hold-countdown"
+                                            th:data-expires="${#temporals.format(item.holdExpiresAt, 'yyyy-MM-dd''T''HH:mm:ss')}"
+                                            th:text="${#temporals.format(item.holdExpiresAt, 'HH:mm:ss')}"></strong>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div class="price-highlight"
+                                     th:text="${#numbers.formatDecimal(item.unitPrice, 0, 'COMMA', 0, 'POINT') + ' đ'}"></div>
+                                <a th:href="@{/cart/remove/{id}(id=${item.key})}"
+                                   class="btn btn-ghost btn-sm text-danger mt-2">
+                                    <i data-lucide="trash-2"></i> Xóa vé
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Form cập nhật thông tin hành khách cho vé trong session -->
+                        <form th:action="@{/cart/update}" method="post" class="row g-2 align-items-end pt-3 border-top">
+                            <input type="hidden" name="key" th:value="${item.key}">
+                            <div class="col-md-5">
+                                <label class="form-label">Tên hành khách</label>
+                                <input type="text" name="passengerName" th:value="${item.passengerName}"
+                                       class="form-control" placeholder="Nguyễn Văn A" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Số điện thoại</label>
+                                <input type="text" name="passengerPhone" th:value="${item.passengerPhone}"
+                                       class="form-control" placeholder="0901234567" required>
+                            </div>
+                            <div class="col-md-3 d-grid">
+                                <button type="submit" class="btn btn-ghost">Lưu thông tin</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="mt-3">
+                    <a th:href="@{/cart/clear}" class="btn btn-ghost text-danger btn-sm">
+                        <i data-lucide="x-circle"></i> Xóa toàn bộ giỏ vé
+                    </a>
+                </div>
+            </div>
+
+            <!-- Tóm tắt thanh toán -->
+            <div class="col-lg-4">
+                <div class="card-soft position-sticky" style="top: 90px;">
+                    <h5 class="fw-bold mb-3">Tóm tắt giỏ vé</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Số lượng vé</span>
+                        <strong th:text="${#lists.size(cartItems)}">1</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3 pb-3 border-bottom">
+                        <span class="text-muted">Tổng tạm tính</span>
+                        <strong class="fs-4 text-primary"
+                                th:text="${#numbers.formatDecimal(totalAmount, 0, 'COMMA', 0, 'POINT') + ' đ'}"></strong>
+                    </div>
+                    <a th:href="@{/booking/checkout}" class="btn btn-primary w-100 mb-2">
+                        Tiến hành đặt vé <i data-lucide="arrow-right"></i>
+                    </a>
+                    <small class="text-muted d-block text-center">
+                        Ở Giai đoạn 4, bước thanh toán sẽ kiểm tra lại ghế &amp; đăng nhập trước khi xuất vé.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<th:block layout:fragment="scripts-extra">
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const timers = document.querySelectorAll('.hold-countdown');
+            if (!timers.length) return;
+            const updateTimers = () => {
+                const now = Date.now();
+                timers.forEach(el => {
+                    const target = new Date(el.dataset.expires).getTime();
+                    const diffSec = Math.max(0, Math.floor((target - now) / 1000));
+                    if (diffSec === 0) {
+                        el.textContent = 'Đã hết hạn giữ ghế';
+                        el.classList.add('text-danger');
+                    } else {
+                        const mins = String(Math.floor(diffSec / 60)).padStart(2, '0');
+                        const secs = String(diffSec % 60).padStart(2, '0');
+                        el.textContent = `${mins}:${secs} nữa`;
+                    }
+                });
+            };
+            updateTimers();
+            setInterval(updateTimers, 1000);
+        });
+    </script>
+</th:block>
+
+</body>
+</html>

@@ -25,30 +25,27 @@
                     Chào mừng đến với Vietnam Bus Booking!
                 </p>
 
-                <!-- Search form (sẽ wire ở Giai đoạn 3) -->
+                <!-- Search form (dữ liệu tỉnh thành lấy từ SQL Server) -->
                 <form class="search-card mt-4" th:action="@{/trip/index}" method="get">
                     <div class="row g-3">
                         <div class="col-md-3">
                             <label class="form-label">Điểm đi</label>
                             <select name="dep" class="form-select">
-                                <option value="">Chọn điểm đi</option>
-                                <option value="TP.HCM">TP.HCM</option>
-                                <option value="Hà Nội">Hà Nội</option>
+                                <option value="">Tất cả điểm đi</option>
+                                <option th:each="p : ${departureProvinces}" th:value="${p}" th:text="${p}"></option>
                             </select>
                         </div>
                         <div class="col-md-3">
                             <label class="form-label">Điểm đến</label>
                             <select name="arr" class="form-select">
-                                <option value="">Chọn điểm đến</option>
-                                <option value="Lâm Đồng">Đà Lạt</option>
-                                <option value="Khánh Hòa">Nha Trang</option>
-                                <option value="Cần Thơ">Cần Thơ</option>
-                                <option value="Bà Rịa - Vũng Tàu">Vũng Tàu</option>
+                                <option value="">Tất cả điểm đến</option>
+                                <option th:each="p : ${arrivalProvinces}" th:value="${p}" th:text="${p}"></option>
                             </select>
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label">Ngày đi</label>
-                            <input type="date" name="date" class="form-control">
+                            <label class="form-label">Ngày khởi hành</label>
+                            <input type="date" name="date" class="form-control"
+                                   th:min="${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}">
                         </div>
                         <div class="col-md-2">
                             <label class="form-label">Số khách</label>
@@ -65,42 +62,168 @@
         </div>
     </section>
 
-    <!-- FEATURE HIGHLIGHTS -->
-    <section class="features-section container py-5">
+    <!-- TUYẾN XE PHỔ BIẾN -->
+    <section class="container py-5">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Tuyến xe phổ biến</h2>
+                <p class="text-muted mb-0">Khám phá các tuyến đường trọng điểm trên toàn quốc</p>
+            </div>
+            <a th:href="@{/route/index}" class="btn btn-ghost">Xem tất cả</a>
+        </div>
+
         <div class="row g-4">
-            <div class="col-md-4">
-                <div class="card-soft h-100">
-                    <div class="icon-circle"><i data-lucide="shield-check"></i></div>
-                    <h5>An toàn & tin cậy</h5>
-                    <p class="text-muted mb-0">Đặt vé qua nền tảng bảo mật, thông tin minh bạch.</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card-soft h-100">
-                    <div class="icon-circle"><i data-lucide="zap"></i></div>
-                    <h5>Đặt vé tức thì</h5>
-                    <p class="text-muted mb-0">Chỉ vài bước đơn giản, nhận vé điện tử ngay lập tức.</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card-soft h-100">
-                    <div class="icon-circle"><i data-lucide="headphones"></i></div>
-                    <h5>Hỗ trợ 24/7</h5>
-                    <p class="text-muted mb-0">Đội ngũ CSKH luôn sẵn sàng đồng hành cùng bạn.</p>
+            <div class="col-md-6 col-lg-4" th:each="route : ${popularRoutes}">
+                <div class="card-soft h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="chip-badge" th:text="${route.category.name}">Khu vực</span>
+                            <span class="text-muted small" th:text="${route.distance + ' km'}">300 km</span>
+                        </div>
+                        <h5 th:text="${route.name}">TP.HCM - Đà Lạt</h5>
+                        <p class="text-muted small mb-2">
+                            <i data-lucide="map-pin" style="width:14px;height:14px;"></i>
+                            <span th:text="${route.departureStation + ' → ' + route.arrivalStation}"></span>
+                        </p>
+                        <p class="text-secondary small mb-3" th:text="${route.description}"></p>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        <span class="small text-muted">
+                            ~<span th:text="${route.estimatedDuration / 60}">6</span>g
+                            <span th:if="${route.estimatedDuration % 60 > 0}"
+                                  th:text="${(route.estimatedDuration % 60) + 'p'}"></span>
+                        </span>
+                        <a th:href="@{/trip/index(dep=${route.departureProvince}, arr=${route.arrivalProvince})}"
+                           class="btn btn-primary btn-sm">
+                            Tìm chuyến
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- PLACEHOLDER: Popular routes / Featured trips (Giai đoạn 3) -->
+    <!-- CHUYẾN XE NỔI BẬT -->
+    <section class="container py-4">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">Chuyến xe sắp khởi hành</h2>
+                <p class="text-muted mb-0">Đặt ngay chỗ đẹp với giá minh bạch</p>
+            </div>
+            <a th:href="@{/trip/index}" class="btn btn-ghost">Tất cả chuyến</a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6" th:each="trip : ${featuredTrips}">
+                <div class="trip-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <span class="badge-pill mb-2" th:text="${trip.bus.busType}">LIMOUSINE</span>
+                                <h5 class="mb-1 fw-bold" th:text="${trip.route.name}">TP.HCM - Đà Lạt</h5>
+                                <div class="text-muted small" th:text="${trip.bus.busName + ' • Phụ trách: ' + trip.operator.fullName}"></div>
+                            </div>
+                            <div class="text-end">
+                                <div class="price-highlight"
+                                     th:text="${#numbers.formatDecimal(trip.price, 0, 'COMMA', 0, 'POINT') + ' đ'}">420.000 đ</div>
+                                <small class="text-success fw-semibold"
+                                       th:text="${'Còn ' + trip.availableSeats + ' ghế'}">Còn 20 ghế</small>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-3 my-3 p-2 rounded-3" style="background: var(--surface-2);">
+                            <div>
+                                <div class="fw-bold" th:text="${#temporals.format(trip.departureTime, 'HH:mm')}">22:00</div>
+                                <small class="text-muted" th:text="${#temporals.format(trip.departureTime, 'dd/MM/yyyy')}"></small>
+                            </div>
+                            <div class="flex-grow-1 text-center text-muted small">
+                                <i data-lucide="arrow-right"></i>
+                            </div>
+                            <div class="text-end">
+                                <div class="fw-bold" th:text="${#temporals.format(trip.arrivalTime, 'HH:mm')}">05:00</div>
+                                <small class="text-muted" th:text="${#temporals.format(trip.arrivalTime, 'dd/MM/yyyy')}"></small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted" th:text="${trip.route.departureStation}"></small>
+                        <a th:href="@{/trip/detail/{id}(id=${trip.id})}" class="btn btn-primary btn-sm">
+                            Chọn ghế <i data-lucide="chevron-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- NHÀ XE / ĐỘI NGŨ PHỤ TRÁCH NỔI BẬT -->
     <section class="container py-5">
         <div class="section-header">
-            <h2 class="section-title">Tuyến xe phổ biến</h2>
-            <a th:href="@{/route/index}" class="btn btn-ghost">Xem tất cả</a>
+            <h2 class="section-title">Đội ngũ nhà xe đồng hành</h2>
         </div>
-        <div class="text-center text-muted py-4">
-            <i data-lucide="loader" class="spin"></i>
-            Dữ liệu sẽ được tải từ SQL Server ở Giai đoạn 3.
+        <div class="row g-4">
+            <div class="col-md-4" th:each="op : ${operators}">
+                <div class="card-soft h-100">
+                    <div class="icon-circle"><i data-lucide="shield-check"></i></div>
+                    <h5 th:text="${op.fullName}">Trần Minh Điều Hành</h5>
+                    <p class="text-primary small fw-semibold mb-1" th:text="${op.position}"></p>
+                    <p class="text-muted small mb-0" th:text="${'Hotline: ' + op.phone}"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ƯU ĐÃI ĐANG DIỄN RA -->
+    <section class="container py-4" th:if="${!#lists.isEmpty(promotions)}">
+        <div class="section-header">
+            <h2 class="section-title">Ưu đãi dành cho bạn</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4" th:each="promo : ${promotions}">
+                <div class="promo-card h-100">
+                    <span class="promo-code mb-2" th:text="${promo.code}">GIAM10</span>
+                    <h6 class="fw-bold mt-2" th:text="${promo.name}">Giảm 10%</h6>
+                    <p class="text-muted small mb-0">
+                        Hạn dùng đến <span th:text="${#temporals.format(promo.endDate, 'dd/MM/yyyy')}"></span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HƯỚNG DẪN ĐẶT VÉ -->
+    <section class="container py-5">
+        <div class="section-header">
+            <h2 class="section-title">Đặt vé chỉ trong 4 bước</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="card-soft h-100">
+                    <div class="icon-circle"><i data-lucide="search"></i></div>
+                    <h6>1. Tìm chuyến</h6>
+                    <p class="text-muted small mb-0">Chọn điểm đi, điểm đến và ngày khởi hành phù hợp.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card-soft h-100">
+                    <div class="icon-circle"><i data-lucide="armchair"></i></div>
+                    <h6>2. Chọn ghế</h6>
+                    <p class="text-muted small mb-0">Xem sơ đồ ghế trực quan và giữ ghế tạm thời 10 phút.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card-soft h-100">
+                    <div class="icon-circle"><i data-lucide="credit-card"></i></div>
+                    <h6>3. Thanh toán</h6>
+                    <p class="text-muted small mb-0">Xác nhận thông tin hành khách và áp mã ưu đãi.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card-soft h-100">
+                    <div class="icon-circle"><i data-lucide="qr-code"></i></div>
+                    <h6>4. Nhận vé điện tử</h6>
+                    <p class="text-muted small mb-0">Quản lý vé dễ dàng và xuất trình mã đặt vé khi lên xe.</p>
+                </div>
+            </div>
         </div>
     </section>
 

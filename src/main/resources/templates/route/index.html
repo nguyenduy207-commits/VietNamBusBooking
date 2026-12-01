@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/main}"
+      lang="vi">
+<head>
+    <title>Tuyến xe khách</title>
+</head>
+<body>
+
+<div layout:fragment="content">
+    <section class="container py-5">
+        <div class="page-header mb-4">
+            <h1 class="page-title">Danh sách tuyến xe</h1>
+            <p class="text-muted">Khám phá các tuyến xe chất lượng cao trên toàn quốc</p>
+        </div>
+
+        <!-- Bộ lọc tuyến -->
+        <form class="card-soft mb-4" th:action="@{/route/index}" method="get">
+            <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label">Tìm tuyến hoặc tỉnh thành</label>
+                    <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                           placeholder="Ví dụ: Đà Lạt, Nha Trang, Cần Thơ...">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Khu vực / Loại tuyến</label>
+                    <select name="categoryId" class="form-select">
+                        <option value="">Tất cả khu vực</option>
+                        <option th:each="cat : ${categories}"
+                                th:value="${cat.id}"
+                                th:text="${cat.name}"
+                                th:selected="${categoryId != null and categoryId == cat.id}"></option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-grow-1">
+                        <i data-lucide="search"></i> Lọc tuyến
+                    </button>
+                    <a th:href="@{/route/index}" class="btn btn-ghost">Đặt lại</a>
+                </div>
+            </div>
+        </form>
+
+        <!-- Thông tin phân trang -->
+        <div class="d-flex justify-content-between align-items-center mb-3" th:if="${routePage.totalElements > 0}">
+            <span class="text-muted small">
+                Hiển thị <strong th:text="${routePage.numberOfElements}">0</strong> /
+                <strong th:text="${routePage.totalElements}">0</strong> tuyến xe
+                (Trang <strong th:text="${routePage.number + 1}">1</strong>/<strong th:text="${routePage.totalPages}">1</strong>)
+            </span>
+        </div>
+
+        <!-- Empty state -->
+        <div th:if="${routePage.empty}" class="card-soft text-center py-5">
+            <div class="icon-circle mx-auto"><i data-lucide="map-off"></i></div>
+            <h5>Không tìm thấy tuyến xe phù hợp</h5>
+            <p class="text-muted">Hãy thử đổi từ khóa hoặc chọn tất cả khu vực.</p>
+            <a th:href="@{/route/index}" class="btn btn-primary">Xem tất cả tuyến</a>
+        </div>
+
+        <!-- Danh sách tuyến (6 bản ghi/trang) -->
+        <div class="row g-4" th:unless="${routePage.empty}">
+            <div class="col-md-6 col-lg-4" th:each="route : ${routePage.content}">
+                <div class="card-soft h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="chip-badge" th:text="${route.category.name}">Khu vực</span>
+                            <span class="small text-muted fw-semibold" th:text="${route.distance + ' km'}">300 km</span>
+                        </div>
+                        <h5 th:text="${route.name}">TP.HCM - Đà Lạt</h5>
+                        <p class="small text-muted mb-2">
+                            <i data-lucide="map-pin" style="width:14px;height:14px;"></i>
+                            <span th:text="${route.departureStation}"></span>
+                            →
+                            <span th:text="${route.arrivalStation}"></span>
+                        </p>
+                        <p class="small text-secondary mb-3" th:text="${route.description}"></p>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                        <span class="small text-muted">
+                            Thời gian ~<strong th:text="${route.estimatedDuration / 60}">6</strong>g
+                            <strong th:if="${route.estimatedDuration % 60 > 0}"
+                                    th:text="${(route.estimatedDuration % 60) + 'p'}"></strong>
+                        </span>
+                        <a th:href="@{/trip/index(dep=${route.departureProvince}, arr=${route.arrivalProvince})}"
+                           class="btn btn-primary btn-sm">
+                            Xem chuyến xe
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination: First, Previous, Pages, Next, Last -->
+        <nav class="mt-4 d-flex justify-content-center" th:if="${routePage.totalPages > 1}" aria-label="Phân trang tuyến xe">
+            <ul class="pagination">
+                <li class="page-item" th:classappend="${routePage.first} ? 'disabled'">
+                    <a class="page-link" th:href="@{/route/index(page=0, keyword=${keyword}, categoryId=${categoryId})}">Đầu</a>
+                </li>
+                <li class="page-item" th:classappend="${!routePage.hasPrevious()} ? 'disabled'">
+                    <a class="page-link" th:href="@{/route/index(page=${routePage.number - 1}, keyword=${keyword}, categoryId=${categoryId})}">Trước</a>
+                </li>
+                <li class="page-item"
+                    th:each="i : ${#numbers.sequence(0, routePage.totalPages - 1)}"
+                    th:classappend="${i == routePage.number} ? 'active'">
+                    <a class="page-link"
+                       th:text="${i + 1}"
+                       th:href="@{/route/index(page=${i}, keyword=${keyword}, categoryId=${categoryId})}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${!routePage.hasNext()} ? 'disabled'">
+                    <a class="page-link" th:href="@{/route/index(page=${routePage.number + 1}, keyword=${keyword}, categoryId=${categoryId})}">Sau</a>
+                </li>
+                <li class="page-item" th:classappend="${routePage.last} ? 'disabled'">
+                    <a class="page-link" th:href="@{/route/index(page=${routePage.totalPages - 1}, keyword=${keyword}, categoryId=${categoryId})}">Cuối</a>
+                </li>
+            </ul>
+        </nav>
+    </section>
+</div>
+
+</body>
+</html>

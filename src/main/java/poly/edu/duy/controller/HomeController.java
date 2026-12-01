@@ -15,13 +15,37 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import lombok.Data;
+import lombok.RequiredArgsConstructor;
+import poly.edu.duy.repository.AccountRepository;
+import poly.edu.duy.repository.BookingRepository;
+import poly.edu.duy.repository.BusCategoryRepository;
+import poly.edu.duy.repository.BusRouteRepository;
+import poly.edu.duy.repository.TripRepository;
+import poly.edu.duy.service.RouteService;
+import poly.edu.duy.service.TripService;
 
 @Controller
+@RequiredArgsConstructor
 public class HomeController {
+
+	private final RouteService routeService;
+	private final TripService tripService;
+
+	private final BusCategoryRepository busCategoryRepository;
+	private final BusRouteRepository busRouteRepository;
+	private final TripRepository tripRepository;
+	private final AccountRepository accountRepository;
+	private final BookingRepository bookingRepository;
 
 	@GetMapping({ "/", "/home/index" })
 	public String home(Model model) {
 		model.addAttribute("message", "Chào mừng bạn đến với Vietnam Bus Booking — Đặt vé nhanh, hành trình mượt mà!");
+		model.addAttribute("departureProvinces", routeService.findDepartureProvinces());
+		model.addAttribute("arrivalProvinces", routeService.findArrivalProvinces());
+		model.addAttribute("popularRoutes", routeService.findPopularRoutes(6));
+		model.addAttribute("featuredTrips", tripService.findFeaturedTrips(6));
+		model.addAttribute("operators", tripService.findActiveOperators());
+		model.addAttribute("promotions", tripService.findCurrentPromotions());
 		return "home/index";
 	}
 
@@ -58,8 +82,22 @@ public class HomeController {
 		response.put("status", "OK");
 		response.put("slug", slug);
 		response.put("timestamp", LocalDateTime.now().toString());
-		response.put("note", "Phase 1 MVC check (@PathVariable + @ResponseBody)");
+		response.put("note", "MVC check (@PathVariable + @ResponseBody)");
 		return response;
+	}
+
+	@GetMapping("/home/db-check")
+	@ResponseBody
+	public Map<String, Object> dbCheck() {
+		Map<String, Object> result = new LinkedHashMap<>();
+		result.put("status", "CONNECTED");
+		result.put("categories", busCategoryRepository.count());
+		result.put("routes", busRouteRepository.count());
+		result.put("trips", tripRepository.count());
+		result.put("accounts", accountRepository.count());
+		result.put("bookings", bookingRepository.count());
+		result.put("openTrips", tripRepository.findByStatus("OPEN").size());
+		return result;
 	}
 
 	@Data
